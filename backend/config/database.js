@@ -11,6 +11,8 @@ if (dialect === 'mysql') {
     host: process.env.DB_HOST || 'localhost',
     port: Number(process.env.DB_PORT || 3306),
     dialect: 'mysql',
+    // require estático: o empacotador da Vercel só inclui o driver se ele for referenciado assim
+    dialectModule: require('mysql2'),
     timezone: '-03:00',
     logging: false,
     // Provedores gerenciados (TiDB, Aiven, Railway...) costumam exigir SSL: DB_SSL=true
