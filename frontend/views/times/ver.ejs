@@ -1,0 +1,86 @@
+<%- include('../partials/header') %>
+<% var admin = usuarioAtual.perfil === 'admin'; %>
+<%
+  // Cor da equipe -> texto legível (claro ou escuro) sobre o fundo do painel
+  var corHex = String(time.cor || '#d71920').replace('#','');
+  if (corHex.length === 3 || corHex.length === 4) corHex = corHex.split('').map(function(c){ return c + c; }).join('');
+  var rgb = [0,2,4].map(function(i){ var v = parseInt(corHex.substr(i,2),16) / 255; return isNaN(v) ? 0.5 : (v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4)); });
+  var lum = 0.2126*rgb[0] + 0.7152*rgb[1] + 0.0722*rgb[2];
+  var claro = lum > 0.42;
+  var capitaes = [time.capitao, time.capitao2].filter(Boolean).map(function(c){ return c.nome; }).join(' e ') || 'não definidos';
+%>
+<section class="time-hero <%= claro ? 'hero-claro' : 'hero-escuro' %>" style="--cor:<%= time.cor %>">
+  <svg class="hero-marca" viewBox="0 0 100 120" aria-hidden="true"><path d="M50 4 92 18v38c0 28-17 47-42 58C25 103 8 84 8 56V18z"/></svg>
+  <div class="hero-conteudo">
+    <div class="hero-topo">
+      <div class="crest" role="img" aria-label="Escudo da equipe <%= time.nome %>">
+        <svg viewBox="0 0 100 120" aria-hidden="true">
+          <defs><clipPath id="crestClip"><path d="M50 4 92 18v38c0 28-17 47-42 58C25 103 8 84 8 56V18z"/></clipPath></defs>
+          <path class="crest-borda" d="M50 4 92 18v38c0 28-17 47-42 58C25 103 8 84 8 56V18z"/>
+          <g clip-path="url(#crestClip)">
+            <rect class="crest-fundo" x="0" y="0" width="100" height="120"/>
+            <path class="crest-faixa" d="M-10 86 110 24v28L-10 114z"/>
+            <path class="crest-brilho" d="M0 0h50v120H0z"/>
+          </g>
+          <path class="crest-contorno" d="M50 4 92 18v38c0 28-17 47-42 58C25 103 8 84 8 56V18z"/>
+          <path class="crest-filete" d="M50 11 85 23v33c0 23-14 40-35 50C29 96 15 79 15 56V23z"/>
+        </svg>
+        <span class="crest-simbolo"><%= time.escudo %></span>
+      </div>
+      <div class="hero-titulo">
+        <small class="hero-sobre"><%- include('../partials/icone', { n: 'calendario' }) %> <%= time.temporada ? time.temporada.nome : 'Equipe' %></small>
+        <h2><%= time.nome %></h2>
+        <p class="hero-cap"><%- include('../partials/icone', { n: 'coroa' }) %> Capitães: <strong><%= capitaes %></strong></p>
+        <% if (admin) { %><a class="btn hero-btn" href="/times/<%= time.id %>/editar"><%- include('../partials/icone', { n: 'editar' }) %> Editar equipe</a><% } %>
+      </div>
+    </div>
+    <div class="mini-stats">
+    <div><strong><%= stats.posicao %>º</strong><small>Posição</small></div>
+    <div><strong><%= stats.jogos %></strong><small>Jogos</small></div>
+    <div><strong><%= stats.vitorias %>-<%= stats.empates %>-<%= stats.derrotas %></strong><small>V-E-D</small></div>
+    <div><strong><%= stats.gp %>/<%= stats.gc %></strong><small>Gols pró/contra</small></div>
+    <div><strong><%= fmtMedia(stats.jogos ? stats.mediaGp : null) %></strong><small>Média de gols marcados</small></div>
+    <div><strong><%= fmtMedia(stats.jogos ? stats.mediaGc : null) %></strong><small>Média de gols sofridos</small></div>
+    <div><strong><%= stats.pontos %></strong><small>Pontos</small></div>
+    <div><strong><%= stats.aproveitamento %>%</strong><small>Aproveitamento</small></div>
+    <% var ativos = jogadores.filter(function(j){ return j.ativo; }); var totalElenco = ativos.reduce(function(a, j){ return a + Number(j.valor_mercado || 0); }, 0); var comValor = ativos.filter(function(j){ return Number(j.valor_mercado) > 0; }).length; %>
+    <div title="<%= fmtMoeda(totalElenco) %>"><strong><%= fmtValorCurto(totalElenco) %></strong><small>Valor total do elenco<br>(<%= comValor %> de <%= ativos.length %> jogadores com valor)</small></div>
+  </div>
+  </div>
+</section>
+<section class="card">
+  <h2>Elenco (<%= jogadores.length %>)</h2>
+  <% if (!jogadores.length) { %><p class="muted">Nenhum jogador nesta equipe.</p><% } else { %>
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th></th><th>Nome</th><th>Camisa</th><th>Posição</th><th>Valor de mercado</th><th>Situação</th><% if (admin && editavel && outros.length) { %><th>Transferir para</th><% } %></tr></thead><tbody>
+    <% jogadores.forEach(function(j){ %>
+      <tr>
+        <td><%- include('../partials/avatar', { j: j }) %></td>
+        <td><a href="/jogadores/<%= j.id %>"><strong><%= j.nome %></strong></a> <% if (time.capitao_id === j.id || time.capitao2_id === j.id) { %><span class="cap-ico" title="Capitão"><%- include('../partials/icone', { n: 'coroa' }) %></span><% } %></td>
+        <td><%= j.numero_camisa === null ? '—' : j.numero_camisa %></td>
+        <td><%= j.posicao %></td>
+        <td><%= fmtValorCurto(j.valor_mercado) %></td>
+        <td><span class="badge <%= j.ativo ? 'b-ok' : 'b-off' %>"><%= j.ativo ? 'Ativo' : 'Inativo' %></span></td>
+        <% if (admin && editavel && outros.length) { %>
+        <td><form method="post" action="/times/transferir" class="inline" data-confirm="Transferir <%= j.nome %>?">
+          <input type="hidden" name="jogador_id" value="<%= j.id %>">
+          <select name="time_id"><% outros.forEach(function(o){ %><option value="<%= o.id %>"><%= o.nome %></option><% }) %></select>
+          <button class="btn btn-sm">Transferir</button></form></td>
+        <% } %>
+      </tr>
+    <% }) %></tbody>
+    <tfoot><tr><td></td><td colspan="3">Total do elenco (ativos)</td><td colspan="3"><%= fmtMoeda(totalElenco) %></td></tr></tfoot></table></div>
+  <% } %>
+</section>
+<% if (admin && editavel) { %>
+<section class="card">
+  <h2><%- include('../partials/icone', { n: 'mais', cls: 'ico-txt' }) %> Adicionar jogadores ao elenco</h2>
+  <% if (!candidatos.length) { %><p class="muted">Todos os jogadores ativos já estão nesta equipe.</p><% } else { %>
+  <form method="post" action="/times/<%= time.id %>/elenco" class="form">
+    <div class="checks"><% candidatos.forEach(function(j){ %><label class="check"><input type="checkbox" name="jogador_ids" value="<%= j.id %>"> <%= j.nome %> <small class="muted">(<%= j.time ? j.time.nome : 'sem equipe' %>)</small></label><% }) %></div>
+    <div><button class="btn btn-primario">Adicionar selecionados</button> <small class="muted">Os jogadores saem da equipe anterior e passam para esta. O histórico das temporadas passadas é preservado.</small></div>
+  </form>
+  <% } %>
+</section>
+<% } %>
+<%- include('../partials/footer') %>

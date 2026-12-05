@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+<section class="card">
+  <%- include('../partials/erros', { erros: erros }) %>
+  <form method="post" enctype="multipart/form-data" action="<%= jogador ? '/jogadores/' + jogador.id : '/jogadores' %>" class="form form-grid">
+    <label>Nome completo*<input name="nome" value="<%= valores.nome || '' %>" required maxlength="120"></label>
+    <label>Posição*
+      <select name="posicao"><% posicoes.forEach(function(p){ %><option <%= (valores.posicao || 'Meia') === p ? 'selected' : '' %>><%= p %></option><% }) %></select>
+    </label>
+    <label>Número da camisa<input type="number" name="numero_camisa" min="0" max="99" value="<%= valores.numero_camisa === null || valores.numero_camisa === undefined ? '' : valores.numero_camisa %>"></label>
+    <label>Preço / valor de mercado (R$)<input name="valor_mercado" inputmode="decimal" maxlength="30" placeholder="Ex.: 100.000.000,00" value="<%= valores.valor_mercado_raw !== undefined ? valores.valor_mercado_raw : fmtMoedaInput(valores.valor_mercado) %>"></label>
+    <label>Equipe*
+      <select name="time_id" required><option value="">Selecione…</option>
+        <% times.forEach(function(t){ %><option value="<%= t.id %>" <%= Number(valores.time_id) === t.id ? 'selected' : '' %>><%= t.escudo %> <%= t.nome %><%= t.temporada && t.temporada.status !== 'ativa' ? ' — ' + t.temporada.nome + ' (encerrada)' : '' %></option><% }) %>
+      </select>
+    </label>
+    <label>Foto (JPG, PNG ou WebP até 2 MB)<input type="file" name="foto" accept="image/jpeg,image/png,image/webp" id="fotoInput"></label>
+    <label class="full">Conta de acesso do jogador <small class="muted">(opcional — contas aprovadas em Usuários)</small>
+      <select name="usuario_id"><option value="">Sem conta vinculada</option>
+        <% contas.forEach(function(c){ %><option value="<%= c.id %>" <%= Number(valores.usuario_id) === c.id ? 'selected' : '' %>><%= c.nome %> — <%= c.email %></option><% }) %>
+      </select>
+      <small class="muted">Os jogadores criam a própria conta em “Criar conta” na tela de login; depois de aprovada pelo administrador, ela é vinculada aqui à ficha do jogador.</small>
+    </label>
+    <label class="check full"><input type="checkbox" name="ativo" <%= valores.ativo ? 'checked' : '' %>> Jogador ativo</label>
+    <% if (jogador && jogador.foto) { %><div class="full"><span class="muted">Foto atual:</span> <%- include('../partials/avatar', { j: jogador }) %></div><% } %>
+    <div class="full acoes">
+      <button class="btn btn-primario" type="submit">Salvar</button>
+      <a class="btn" href="<%= jogador ? '/jogadores/' + jogador.id : '/jogadores' %>">Cancelar</a>
+    </div>
+  </form>
+</section>
+<%- include('../partials/footer') %>

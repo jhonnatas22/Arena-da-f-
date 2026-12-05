@@ -1,0 +1,20 @@
+<%- include('../partials/header') %>
+<section class="card">
+  <%- include('../partials/erros', { erros: erros }) %>
+  <% if (temporada) { %><p class="muted"><%- include('../partials/icone', { n: 'calendario', cls: 'ico-txt' }) %> <%= temporada.nome %><% if (prog) { %> — esta será a <%= prog.usadas + 1 %>ª de <%= temporada.total_partidas %> partidas<% } %>. Só equipes desta temporada estão disponíveis.</p><% } %>
+  <form method="post" action="<%= partida ? '/partidas/' + partida.id : '/partidas' %>" class="form form-grid">
+    <label>Data*<input type="date" name="data" value="<%= valores.data || '' %>" required></label>
+    <label>Horário*<input type="time" name="horario" value="<%= valores.horario || '' %>" required></label>
+    <label class="full">Local*<input name="local" value="<%= valores.local || '' %>" required maxlength="160" placeholder="Quadra / campo"></label>
+    <label>Equipe da casa*
+      <select name="time_casa_id" required><% times.forEach(function(t){ %><option value="<%= t.id %>" <%= Number(valores.time_casa_id) === t.id ? 'selected' : '' %>><%= t.escudo %> <%= t.nome %></option><% }) %></select></label>
+    <label>Equipe visitante*
+      <select name="time_visitante_id" required><% times.forEach(function(t){ %><option value="<%= t.id %>" <%= Number(valores.time_visitante_id) === t.id ? 'selected' : '' %>><%= t.escudo %> <%= t.nome %></option><% }) %></select></label>
+    <label class="full">Observações<input name="observacoes" value="<%= valores.observacoes || '' %>" maxlength="255"></label>
+    <div class="full acoes">
+      <button class="btn btn-primario" type="submit">Salvar</button>
+      <a class="btn" href="<%= partida ? '/partidas/' + partida.id : '/partidas' %>">Cancelar</a>
+    </div>
+  </form>
+</section>
+<%- include('../partials/footer') %>

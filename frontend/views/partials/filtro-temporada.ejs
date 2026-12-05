@@ -1,0 +1,10 @@
+<% if (temporadas && temporadas.length > 1) { %>
+<form method="get" class="filtros auto-submit no-print">
+  <label style="display:flex;gap:.5rem;align-items:center"><%- include('icone', { n: 'calendario', cls: 'ico-txt' }) %> Temporada
+    <select name="temporada">
+      <% if (permitirTodas) { %><option value="todas" <%= todas ? 'selected' : '' %>>Todas (geral)</option><% } %>
+      <% temporadas.forEach(function(t){ %><option value="<%= t.id %>" <%= (!todas && selecionada && selecionada.id === t.id) ? 'selected' : '' %>><%= t.nome %><%= t.status === 'ativa' ? ' (atual)' : '' %></option><% }) %>
+    </select>
+  </label>
+</form>
+<% } %>

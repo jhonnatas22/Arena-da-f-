@@ -1,0 +1,26 @@
+<%- include('../partials/header') %>
+<% var admin = usuarioAtual.perfil === 'admin'; %>
+<% if (admin) { %>
+<section class="card">
+  <h2>Publicar comunicado</h2>
+  <form method="post" action="/comunicados" class="form form-grid">
+    <label>Título*<input name="titulo" required maxlength="160"></label>
+    <label>Tipo<select name="tipo"><% tipos.forEach(function(t){ %><option value="<%= t %>"><%= t === 'horario' ? 'alteração de horário' : t %></option><% }) %></select></label>
+    <label class="full">Mensagem*<textarea name="mensagem" rows="4" required maxlength="4000"></textarea></label>
+    <div class="full"><button class="btn btn-primario">Publicar</button></div>
+  </form>
+</section>
+<% } %>
+<section class="card">
+  <h2>Histórico de comunicados</h2>
+  <% if (!comunicados.length) { %><p class="muted">Nenhum comunicado publicado.</p><% } %>
+  <% comunicados.forEach(function(c){ %>
+    <article class="aviso aviso-<%= c.tipo %>">
+      <strong><%= c.titulo %></strong> <span class="badge"><%= c.tipo === 'horario' ? 'horário' : c.tipo %></span>
+      <small><%= fmtDataHora(c.createdAt) %><%= c.autor ? ' · ' + c.autor.nome : '' %></small>
+      <p style="white-space:pre-line"><%= c.mensagem %></p>
+      <% if (admin) { %><form method="post" action="/comunicados/<%= c.id %>/excluir" class="inline" data-confirm="Excluir este comunicado?"><button class="btn btn-sm btn-perigo">Excluir</button></form><% } %>
+    </article>
+  <% }) %>
+</section>
+<%- include('../partials/footer') %>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Esqueci minha senha · Arena da Fé</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="login-body">
+  <div class="login-card">
+    <div class="login-logo"><%- include('partials/icone', { n: 'chave', cls: 'ico-login' }) %></div>
+    <h1>Esqueci minha senha</h1>
+    <p class="slogan">Informe o e-mail da sua conta e vamos te ajudar a criar uma nova senha.</p>
+    <% if (typeof erro !== 'undefined' && erro) { %><div class="alerta alerta-erro"><%= erro %></div><% } %>
+    <form method="post" action="/esqueci" class="form">
+      <label>E-mail
+        <input type="email" name="email" required autofocus autocomplete="username">
+      </label>
+      <button class="btn btn-primario btn-bloco" type="submit">Pedir nova senha</button>
+    </form>
+    <p><a href="/login">← Voltar ao login</a></p>
+  </div>
+</body>
+</html>

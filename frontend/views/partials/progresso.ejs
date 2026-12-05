@@ -1,0 +1,4 @@
+<% if (prog) { %>
+<div class="progresso"><div class="progresso-barra"><span style="width:<%= Math.min(100, Math.round(prog.finalizadas / prog.total * 100)) %>%"></span></div>
+<small><%= prog.finalizadas %> de <%= prog.total %> partidas finalizadas<% if (prog.agendadas) { %> · <%= prog.agendadas %> agendada(s)<% } %></small></div>
+<% } %>

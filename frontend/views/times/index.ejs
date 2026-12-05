@@ -1,0 +1,24 @@
+<%- include('../partials/header') %>
+<% var admin = usuarioAtual.perfil === 'admin'; %>
+<%- include('../partials/filtro-temporada') %>
+<% if (admin) { %><p><a class="btn btn-primario" href="/times/novo">+ Nova equipe</a> <a class="btn" href="/temporadas"><%- include('../partials/icone', { n: 'calendario', cls: 'ico-txt' }) %> Temporadas</a></p><% } %>
+<div class="grid grid-2">
+<% times.forEach(function(t){ var s = statsPorTime.get(t.id); var elenco = elencos.get(t.id).filter(function(j){ return j.ativo || !ativa || t.temporada_id !== ativa.id; }); %>
+  <section class="card time-card" style="--cor:<%= t.cor %>">
+    <div class="time-topo"><span class="escudo grande"><%= t.escudo %></span>
+      <div><h2><a href="/times/<%= t.id %>"><%= t.nome %></a></h2>
+        <p class="muted"><%- include('../partials/icone', { n: 'coroa', cls: 'ico-txt' }) %> Capitães: <%= [t.capitao, t.capitao2].filter(Boolean).map(function(c){ return c.nome; }).join(' e ') || 'não definidos' %></p></div></div>
+    <div class="mini-stats">
+      <div><strong><%= elenco.length %></strong><small>Jogadores</small></div>
+      <div><strong><%= s.jogos %></strong><small>Jogos</small></div>
+      <div><strong><%= s.vitorias %>-<%= s.empates %>-<%= s.derrotas %></strong><small>V-E-D</small></div>
+      <div><strong><%= s.pontos %></strong><small>Pontos</small></div>
+      <% var totalElenco = elenco.reduce(function(a, j){ return a + Number(j.valor_mercado || 0); }, 0); var comValor = elenco.filter(function(j){ return Number(j.valor_mercado) > 0; }).length; %>
+      <div title="<%= fmtMoeda(totalElenco) %>"><strong><%= fmtValorCurto(totalElenco) %></strong><small>Valor total do elenco<br>(<%= comValor %> de <%= elenco.length %> jogadores com valor)</small></div>
+    </div>
+    <a class="btn" href="/times/<%= t.id %>">Ver elenco</a>
+    <% if (admin) { %><a class="btn" href="/times/<%= t.id %>/editar">Editar</a><% } %>
+  </section>
+<% }) %>
+</div>
+<%- include('../partials/footer') %>

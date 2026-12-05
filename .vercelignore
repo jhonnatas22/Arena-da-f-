@@ -1,0 +1,7 @@
+tests/
+database/
+backups/
+.env
+node_modules/
+render.yaml
+*.sqlite

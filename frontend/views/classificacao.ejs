@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+<%- include('partials/filtro-temporada') %>
+<section class="card">
+  <% if (selecionada) { %><h2><%- include('partials/icone', { n: 'calendario', cls: 'ico-txt' }) %> <%= selecionada.nome %></h2><%- include('partials/progresso') %><% } %>
+  <p class="muted">Vitória = 3 pontos · Empate = 1 ponto · Derrota = 0. Critérios de desempate: saldo de gols, gols marcados. Médias = gols por jogo.</p>
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th>Pos</th><th>Time</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GM</th><th>GS</th><th>SG</th><th title="Média de gols marcados por jogo">Méd. GM</th><th title="Média de gols sofridos por jogo">Méd. GS</th><th>Pts</th><th>Aprov.</th></tr></thead>
+    <tbody>
+    <% tabela.forEach(function(l){ %>
+      <tr class="<%= l.posicao === 1 && l.jogos > 0 ? 'lider' : '' %>">
+        <td><span class="pos <%= l.jogos ? 'pos-' + l.posicao : '' %>"><%= l.posicao %></span></td>
+        <td><a href="/times/<%= l.time.id %>"><span class="dot" style="background:<%= l.time.cor %>"></span><strong><%= l.time.nome %></strong></a></td>
+        <td><%= l.jogos %></td><td><%= l.vitorias %></td><td><%= l.empates %></td><td><%= l.derrotas %></td>
+        <td><%= l.gp %></td><td><%= l.gc %></td><td><%= l.saldo > 0 ? '+' + l.saldo : l.saldo %></td><td><%= fmtMedia(l.jogos ? l.mediaGp : null) %></td><td><%= fmtMedia(l.jogos ? l.mediaGc : null) %></td>
+        <td><strong><%= l.pontos %></strong></td><td><%= l.aproveitamento %>%</td>
+      </tr>
+    <% }) %>
+    </tbody></table></div>
+</section>
+<%- include('partials/footer') %>

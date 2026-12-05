@@ -1,0 +1,48 @@
+<%- include('partials/header') %>
+<%- include('partials/filtro-temporada') %>
+<p class="muted"><%= todas ? 'Exibindo dados de todas as temporadas.' : (selecionada ? 'Exibindo dados da ' + selecionada.nome + '.' : '') %></p>
+<div class="grid grid-2">
+  <section class="card">
+    <h2><%- include('partials/icone', { n: 'medalha', cls: 'ico-txt' }) %> Artilharia</h2>
+    <% if (!artilheiros.length) { %><p class="muted">Ainda não há gols registrados.</p><% } else { %>
+    <div class="tabela-wrap"><table class="tabela"><thead><tr><th>#</th><th>Jogador</th><th>Equipe</th><th>Gols</th><th>Média/jogo</th></tr></thead><tbody>
+      <% artilheiros.forEach(function(s, i){ %><tr><td><%= i + 1 %></td><td><a href="/jogadores/<%= s.jogador.id %>"><%= s.jogador.nome %></a></td><td><%= s.jogador.time ? s.jogador.time.nome : '—' %></td><td><strong><%= s.gols %></strong></td><td><%= fmtMedia(s.mediaGols) %></td></tr><% }) %>
+    </tbody></table></div><% } %>
+  </section>
+  <section class="card">
+    <h2><%- include('partials/icone', { n: 'alvo', cls: 'ico-txt' }) %> Assistências</h2>
+    <% if (!garcons.length) { %><p class="muted">Ainda não há assistências registradas.</p><% } else { %>
+    <div class="tabela-wrap"><table class="tabela"><thead><tr><th>#</th><th>Jogador</th><th>Equipe</th><th>Assist.</th></tr></thead><tbody>
+      <% garcons.forEach(function(s, i){ %><tr><td><%= i + 1 %></td><td><a href="/jogadores/<%= s.jogador.id %>"><%= s.jogador.nome %></a></td><td><%= s.jogador.time ? s.jogador.time.nome : '—' %></td><td><strong><%= s.assistencias %></strong></td></tr><% }) %>
+    </tbody></table></div><% } %>
+  </section>
+</div>
+<div class="grid grid-2">
+  <section class="card">
+    <h2><%- include('partials/icone', { n: 'estrela', cls: 'ico-txt' }) %> Melhores em campo</h2>
+    <% if (!craques.length) { %><p class="muted">Ainda não há melhor em campo escolhido.</p><% } else { %>
+    <div class="tabela-wrap"><table class="tabela"><thead><tr><th>#</th><th>Jogador</th><th>Equipe</th><th>Vezes</th></tr></thead><tbody>
+      <% craques.forEach(function(s, i){ %><tr><td><%= i + 1 %></td><td><a href="/jogadores/<%= s.jogador.id %>"><%= s.jogador.nome %></a></td><td><%= s.jogador.time ? s.jogador.time.nome : '—' %></td><td><strong><%= s.mvps %></strong></td></tr><% }) %>
+    </tbody></table></div><% } %>
+  </section>
+  <section class="card">
+    <h2><%- include('partials/icone', { n: 'cartao', cls: 'ico-txt ico-cartao-amarelo' }) %> Disciplina</h2>
+    <% if (!disciplina.length) { %><p class="muted">Nenhum cartão registrado.</p><% } else { %>
+    <div class="tabela-wrap"><table class="tabela"><thead><tr><th>Jogador</th><th>Equipe</th><th>Amarelos</th><th>Vermelhos</th></tr></thead><tbody>
+      <% disciplina.forEach(function(s){ %><tr><td><a href="/jogadores/<%= s.jogador.id %>"><%= s.jogador.nome %></a></td><td><%= s.jogador.time ? s.jogador.time.nome : '—' %></td><td><%= s.amarelos %></td><td><%= s.vermelhos %></td></tr><% }) %>
+    </tbody></table></div><% } %>
+  </section>
+</div>
+<section class="card">
+  <h2><%- include('partials/icone', { n: 'grafico', cls: 'ico-txt' }) %> Estatísticas individuais</h2>
+  <p class="muted">Jogos, vitórias, empates e derrotas contam apenas partidas finalizadas com presença confirmada. Aproveitamento = pontos conquistados ÷ pontos possíveis. Média de gols = gols ÷ jogos disputados. G.C. = gols contra (não entram nos gols do jogador). MVP = vezes escolhido melhor em campo.</p>
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th>Jogador</th><th>Equipe</th><th>Jogos</th><th>V</th><th>E</th><th>D</th><th>Gols</th><th>Média gols/jogo</th><th>Assist.</th><th>G.C.</th><th>Amar.</th><th>Verm.</th><th>MVP</th><th>Aprov.</th></tr></thead><tbody>
+    <% geral.forEach(function(s){ %>
+      <tr><td><a href="/jogadores/<%= s.jogador.id %>"><%= s.jogador.nome %></a></td><td><%= s.jogador.time ? s.jogador.time.nome : '—' %></td>
+        <td><%= s.jogos %></td><td><%= s.vitorias %></td><td><%= s.empates %></td><td><%= s.derrotas %></td><td><%= s.gols %></td><td><%= fmtMedia(s.mediaGols) %></td><td><%= s.assistencias %></td><td><%= s.golsContra %></td><td><%= s.amarelos %></td><td><%= s.vermelhos %></td><td><%= s.mvps %></td><td><%= s.aproveitamento %>%</td></tr>
+    <% }) %>
+    <% if (!geral.length) { %><tr><td colspan="14" class="muted">Nenhum jogador cadastrado.</td></tr><% } %>
+    </tbody></table></div>
+</section>
+<%- include('partials/footer') %>

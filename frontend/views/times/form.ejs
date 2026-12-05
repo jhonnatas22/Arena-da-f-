@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+<section class="card">
+  <%- include('../partials/erros', { erros: erros }) %>
+  <form method="post" action="<%= time ? '/times/' + time.id : '/times' %>" class="form form-grid">
+    <label>Nome da equipe*<input name="nome" value="<%= valores.nome || '' %>" required maxlength="80"></label>
+    <label>Cor<input type="color" name="cor" value="<%= valores.cor || '#16a34a' %>"></label>
+    <label>Escudo (emoji ou símbolo)<input name="escudo" value="<%= valores.escudo || '⚽' %>" maxlength="8"></label>
+    <% if (time) { %>
+    <label>Capitão 1
+      <select name="capitao_id"><option value="">Sem capitão</option>
+        <% jogadores.forEach(function(j){ %><option value="<%= j.id %>" <%= Number(valores.capitao_id) === j.id ? 'selected' : '' %>><%= j.nome %></option><% }) %>
+      </select></label>
+    <label>Capitão 2
+      <select name="capitao2_id"><option value="">Sem segundo capitão</option>
+        <% jogadores.forEach(function(j){ %><option value="<%= j.id %>" <%= Number(valores.capitao2_id) === j.id ? 'selected' : '' %>><%= j.nome %></option><% }) %>
+      </select></label>
+    <% } %>
+    <div class="full acoes">
+      <button class="btn btn-primario" type="submit">Salvar</button>
+      <a class="btn" href="<%= time ? '/times/' + time.id : '/times' %>">Cancelar</a>
+    </div>
+  </form>
+  <% if (time) { %>
+  <form method="post" action="/times/<%= time.id %>/excluir" data-confirm="Excluir esta equipe?" class="zona-perigo"><button class="btn btn-perigo">Excluir equipe</button> <small class="muted">Só é possível excluir equipes sem jogadores e sem partidas.</small></form>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

@@ -1,0 +1,91 @@
+<%- include('partials/header') %>
+<% if (usuarioAtual.perfil === 'jogador' && !usuarioAtual.jogador) { %>
+<div class="alerta alerta-erro">Seu acesso foi aprovado, mas o administrador ainda não vinculou a sua ficha de jogador (equipe, posição e camisa). Algumas informações aparecerão depois disso.</div>
+<% } %>
+<% if (!temporadaAtiva && usuarioAtual.perfil === 'admin') { %>
+<div class="alerta alerta-erro">Não há temporada ativa. <a href="/temporadas/nova">Crie uma nova temporada</a> para agendar partidas.</div>
+<% } %>
+
+<div class="grid hero-grid">
+  <section class="placar-card">
+    <div class="hero-topo">
+      <span class="chip"><%- include('partials/icone', { n: 'calendario', cls: 'ico-txt' }) %> Próxima partida</span>
+      <% if (temporadaAtiva && prog) { %><a class="chip chip-amarelo" href="/temporadas" style="text-decoration:none"><%- include('partials/icone', { n: 'calendario', cls: 'ico-txt' }) %> <%= temporadaAtiva.nome %> · <%= prog.finalizadas %> de <%= prog.total %></a><% } %>
+    </div>
+    <% if (proxima) { %>
+      <div class="confronto">
+        <div class="eq" style="--cor:<%= proxima.casa.cor %>"><span class="escudo"><%= proxima.casa.escudo %></span><strong><%= proxima.casa.nome %></strong></div>
+        <span class="vs">VS</span>
+        <div class="eq" style="--cor:<%= proxima.visitante.cor %>"><span class="escudo"><%= proxima.visitante.escudo %></span><strong><%= proxima.visitante.nome %></strong></div>
+      </div>
+      <p class="centro muted"><%= fmtData(proxima.data) %> às <%= proxima.horario %> · <%= proxima.local %> · <b style="color:#fff"><%= confirmados %> confirmado(s)</b></p>
+      <div class="acoes centro">
+        <% if (usuarioAtual.jogador) { %>
+          <form method="post" action="/partidas/<%= proxima.id %>/presenca" class="inline">
+            <input type="hidden" name="voltar" value="dashboard">
+            <button class="btn btn-primario <%= minhaPresenca && minhaPresenca.status === 'confirmado' ? 'sel' : '' %>" name="status" value="confirmado"><%- include('partials/icone', { n: 'check', cls: 'ico-txt' }) %> Eu vou</button>
+            <button class="btn <%= minhaPresenca && minhaPresenca.status === 'recusado' ? 'sel' : '' %>" name="status" value="recusado"><%- include('partials/icone', { n: 'xis', cls: 'ico-txt' }) %> Não vou</button>
+          </form>
+        <% } %>
+        <a class="btn" href="/partidas/<%= proxima.id %>">Ver detalhes</a>
+      </div>
+    <% } else { %>
+      <p class="centro" style="font-family:var(--titulo);font-size:1.8rem;font-weight:700;margin:1.6rem 0 .4rem">Nenhuma partida agendada</p>
+      <div class="acoes centro"><% if (usuarioAtual.perfil === 'admin') { %><a class="btn btn-primario" href="/partidas/novo">Agendar partida</a><% } %></div>
+    <% } %>
+    <% if (temporadaAtiva && prog) { %><%- include('partials/progresso') %><% } %>
+  </section>
+
+  <section class="card">
+    <h2><%- include('partials/icone', { n: 'medalha', cls: 'ico-txt' }) %> Artilheiro atual</h2>
+    <% if (artilheiro) { %>
+      <div class="artilheiro">
+        <% var j = artilheiro.jogador; %><%- include('partials/avatar', { j: j }) %>
+        <div><strong><a href="/jogadores/<%= j.id %>"><%= j.nome %></a></strong><br><span class="muted"><%= j.time ? j.time.nome : 'Sem equipe' %></span></div>
+        <span class="gols-big"><%= artilheiro.gols %><small>gols</small></span>
+      </div>
+    <% } else { %><p class="muted">Ainda não há gols registrados.</p><% } %>
+    <% if (topArtilheiros.length) { %>
+      <div class="grafico"><canvas id="graficoArtilheiros" data-labels="<%= JSON.stringify(topArtilheiros.map(function(s){return s.jogador.nome.split(' ')[0];})) %>" data-values="<%= JSON.stringify(topArtilheiros.map(function(s){return s.gols;})) %>"></canvas></div>
+    <% } %>
+  </section>
+</div>
+
+<section class="cards-stat">
+  <div class="stat verde"><span class="stat-ico"><%- include('partials/icone', { n: 'jogadores', cls: 'ico-stat' }) %></span><div><strong><%= totalJogadores %></strong><small>Jogadores ativos</small></div></div>
+  <div class="stat azul"><span class="stat-ico"><%- include('partials/icone', { n: 'equipes', cls: 'ico-stat' }) %></span><div><strong><%= totalTimes %></strong><small>Equipes na temporada</small></div></div>
+  <div class="stat amarelo"><span class="stat-ico"><%- include('partials/icone', { n: 'check', cls: 'ico-stat' }) %></span><div><strong><%= confirmados %></strong><small>Confirmados na próxima partida</small></div></div>
+</section>
+
+<div class="grid grid-2">
+  <section class="card">
+    <div class="card-titulo"><h2><%- include('partials/icone', { n: 'classificacao', cls: 'ico-txt' }) %> Classificação</h2><a href="/classificacao">Ver completa</a></div>
+    <div class="tabela-wrap"><table class="tabela">
+      <thead><tr><th>#</th><th>Time</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th><th>Pts</th></tr></thead>
+      <tbody>
+      <% tabela.forEach(function(l){ %>
+        <tr><td><span class="pos <%= l.jogos ? 'pos-' + l.posicao : '' %>"><%= l.posicao %></span></td><td><span class="dot" style="background:<%= l.time.cor %>"></span><strong><%= l.time.nome %></strong></td><td><%= l.jogos %></td><td><%= l.vitorias %></td><td><%= l.empates %></td><td><%= l.derrotas %></td><td><%= l.saldo %></td><td><strong><%= l.pontos %></strong></td></tr>
+      <% }) %>
+      </tbody></table></div>
+  </section>
+  <section class="card">
+    <div class="card-titulo"><h2><%- include('partials/icone', { n: 'relogio', cls: 'ico-txt' }) %> Últimos resultados</h2><a href="/partidas">Ver partidas</a></div>
+    <% if (!ultimos.length) { %><p class="muted">Nenhuma partida finalizada ainda.</p><% } %>
+    <ul class="lista">
+    <% ultimos.forEach(function(p){ %>
+      <li><a href="/partidas/<%= p.id %>"><span class="muted"><%= fmtData(p.data) %></span>
+        <span class="placar-linha"><%= p.casa.nome %> <b class="placar"><%= p.gols_casa %> x <%= p.gols_visitante %></b> <%= p.visitante.nome %></span></a></li>
+    <% }) %>
+    </ul>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-titulo"><h2><%- include('partials/icone', { n: 'avisos', cls: 'ico-txt' }) %> Últimos avisos</h2><a href="/comunicados">Ver todos</a></div>
+  <% if (!comunicados.length) { %><p class="muted">Nenhum comunicado publicado.</p><% } %>
+  <% comunicados.forEach(function(c){ %>
+    <article class="aviso aviso-<%= c.tipo %>"><strong><%= c.titulo %></strong><small><%= fmtDataHora(c.createdAt) %></small><p><%= c.mensagem.length > 180 ? c.mensagem.slice(0,180) + '…' : c.mensagem %></p></article>
+  <% }) %>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<%- include('partials/footer') %>

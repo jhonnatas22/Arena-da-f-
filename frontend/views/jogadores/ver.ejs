@@ -1,0 +1,44 @@
+<%- include('../partials/header') %>
+<% var admin = usuarioAtual.perfil === 'admin'; %>
+<section class="card perfil-topo">
+  <%- include('../partials/avatar', { j: jogador }) %>
+  <div class="perfil-info">
+    <h2><%= jogador.nome %> <% if (jogador.numero_camisa !== null) { %><span class="camisa">#<%= jogador.numero_camisa %></span><% } %></h2>
+    <p class="muted"><%= jogador.posicao %> · <% if (jogador.time) { %><a href="/times/<%= jogador.time.id %>"><%= jogador.time.escudo %> <%= jogador.time.nome %></a><% } else { %>Sem equipe<% } %>
+      · <span class="badge <%= jogador.ativo ? 'b-ok' : 'b-off' %>"><%= jogador.ativo ? 'Ativo' : 'Inativo' %></span></p>
+    <p><%- include('../partials/icone', { n: 'diamante', cls: 'ico-txt' }) %> <strong>Valor de mercado:</strong> <%= jogador.valor_mercado ? fmtMoeda(jogador.valor_mercado) + ' (' + fmtValorCurto(jogador.valor_mercado) + ')' : 'não informado' %></p>
+    <% if (jogador.usuario && (admin || (usuarioAtual.jogador && usuarioAtual.jogador.id === jogador.id))) { %>
+      <p class="muted"><%- include('../partials/icone', { n: 'envelope', cls: 'ico-txt' }) %> <%= jogador.usuario.email %></p>
+    <% } %>
+  </div>
+  <% if (admin) { %>
+  <div class="acoes">
+    <a class="btn" href="/jogadores/<%= jogador.id %>/editar">Editar</a>
+    <form method="post" action="/jogadores/<%= jogador.id %>/excluir" data-confirm="Excluir este jogador? Esta ação não pode ser desfeita." class="inline"><button class="btn btn-perigo">Excluir</button></form>
+  </div>
+  <% } %>
+</section>
+
+<section class="cards-stat">
+  <div class="stat verde"><span class="stat-ico"><%- include('../partials/icone', { n: 'bola', cls: 'ico-stat' }) %></span><div><strong><%= stats.gols %></strong><small>Gols · média <%= fmtMedia(stats.mediaGols) %>/jogo<%= stats.golsContra ? ' · ' + stats.golsContra + ' contra' : '' %></small></div></div>
+  <div class="stat azul"><span class="stat-ico"><%- include('../partials/icone', { n: 'alvo', cls: 'ico-stat' }) %></span><div><strong><%= stats.assistencias %></strong><small>Assistências</small></div></div>
+  <div class="stat amarelo"><span class="stat-ico"><%- include('../partials/icone', { n: 'estadio', cls: 'ico-stat' }) %></span><div><strong><%= stats.jogos %></strong><small>Jogos disputados</small></div></div>
+  <div class="stat vermelho"><span class="stat-ico"><%- include('../partials/icone', { n: 'grafico', cls: 'ico-stat' }) %></span><div><strong><%= stats.aproveitamento %>%</strong><small><%= stats.vitorias %>V · <%= stats.empates %>E · <%= stats.derrotas %>D</small></div></div>
+  <div class="stat amarelo"><span class="stat-ico"><%- include('../partials/icone', { n: 'estrela', cls: 'ico-stat' }) %></span><div><strong><%= stats.mvps %></strong><small>Melhor em campo</small></div></div>
+  <div class="stat"><span class="stat-ico"><%- include('../partials/icone', { n: 'cartao', cls: 'ico-stat ico-cartao-amarelo' }) %></span><div><strong><%= stats.amarelos %> / <%= stats.vermelhos %></strong><small>Cartões amarelos / vermelhos</small></div></div>
+</section>
+
+<div class="grid grid-2">
+  <section class="card">
+    <h2>Histórico de participação</h2>
+    <% if (!historico.length) { %><p class="muted">Sem respostas de presença registradas.</p><% } else { %>
+    <div class="tabela-wrap"><table class="tabela"><thead><tr><th>Data</th><th>Partida</th><th>Presença</th></tr></thead><tbody>
+      <% historico.slice(0, 15).forEach(function(h){ %>
+        <tr><td><%= fmtData(h.partida.data) %></td>
+          <td><a href="/partidas/<%= h.partida.id %>"><%= h.partida.casa.nome %> <% if (h.partida.status === 'finalizada') { %><b><%= h.partida.gols_casa %> x <%= h.partida.gols_visitante %></b><% } else { %>x<% } %> <%= h.partida.visitante.nome %></a></td>
+          <td><span class="badge b-<%= h.status %>"><%= h.status %></span></td></tr>
+      <% }) %></tbody></table></div>
+    <% } %>
+  </section>
+</div>
+<%- include('../partials/footer') %>

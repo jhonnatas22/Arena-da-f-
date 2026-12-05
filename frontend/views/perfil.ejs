@@ -1,0 +1,22 @@
+<%- include('partials/header') %>
+<div class="grid grid-2">
+  <section class="card">
+    <h2>Meus dados</h2>
+    <dl class="dados">
+      <dt>Nome</dt><dd><%= usuarioAtual.nome %></dd>
+      <dt>E-mail</dt><dd><%= usuarioAtual.email %></dd>
+      <dt>Perfil</dt><dd><%= usuarioAtual.perfil === 'admin' ? 'Administrador' : 'Jogador' %></dd>
+    </dl>
+    <% if (usuarioAtual.jogador) { %><a class="btn" href="/jogadores/<%= usuarioAtual.jogador.id %>">Ver meu perfil de jogador</a><% } %>
+  </section>
+  <section class="card">
+    <h2>Alterar senha</h2>
+    <form method="post" action="/perfil/senha" class="form">
+      <label>Senha atual<input type="password" name="senha_atual" required autocomplete="current-password"></label>
+      <label>Nova senha<input type="password" name="nova_senha" minlength="6" required autocomplete="new-password"></label>
+      <label>Confirmar nova senha<input type="password" name="confirmar" minlength="6" required autocomplete="new-password"></label>
+      <button class="btn btn-primario" type="submit">Salvar senha</button>
+    </form>
+  </section>
+</div>
+<%- include('partials/footer') %>

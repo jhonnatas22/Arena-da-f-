@@ -1,0 +1,37 @@
+<%- include('../partials/header') %>
+<section class="card">
+  <div class="card-titulo">
+    <form method="get" class="filtros">
+      <input type="search" name="q" value="<%= filtro.q %>" placeholder="Buscar por nome…">
+      <select name="time"><option value="">Todas as equipes</option>
+        <% times.forEach(function(t){ %><option value="<%= t.id %>" <%= String(filtro.time) === String(t.id) ? 'selected' : '' %>><%= t.nome %></option><% }) %>
+      </select>
+      <select name="ativo"><option value="">Todos</option><option value="1" <%= filtro.ativo === '1' ? 'selected' : '' %>>Ativos</option><option value="0" <%= filtro.ativo === '0' ? 'selected' : '' %>>Inativos</option></select>
+      <button class="btn" type="submit">Filtrar</button>
+    </form>
+    <% if (usuarioAtual.perfil === 'admin') { %><a class="btn btn-primario" href="/jogadores/novo">+ Novo jogador</a><% } %>
+  </div>
+  <% if (!jogadores.length) { %><p class="muted">Nenhum jogador encontrado.</p><% } else { %>
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th></th><th>Nome</th><th>Camisa</th><th>Posição</th><th>Valor de mercado</th><th>Equipe</th><th>Situação</th><th></th></tr></thead>
+    <tbody>
+    <% jogadores.forEach(function(j){ %>
+      <tr>
+        <td><%- include('../partials/avatar', { j: j }) %></td>
+        <td><a href="/jogadores/<%= j.id %>"><strong><%= j.nome %></strong></a></td>
+        <td><%= j.numero_camisa === null ? '—' : j.numero_camisa %></td>
+        <td><%= j.posicao %></td>
+        <td><%= fmtValorCurto(j.valor_mercado) %></td>
+        <td><% if (j.time) { %><span class="dot" style="background:<%= j.time.cor %>"></span><%= j.time.nome %><% } else { %>—<% } %></td>
+        <td><span class="badge <%= j.ativo ? 'b-ok' : 'b-off' %>"><%= j.ativo ? 'Ativo' : 'Inativo' %></span></td>
+        <td class="acoes-linha">
+          <a class="btn btn-sm" href="/jogadores/<%= j.id %>">Perfil</a>
+          <% if (usuarioAtual.perfil === 'admin') { %><a class="btn btn-sm" href="/jogadores/<%= j.id %>/editar">Editar</a><% } %>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody></table></div>
+  <p class="muted"><%= jogadores.length %> jogador(es).</p>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

@@ -1,0 +1,150 @@
+<%- include('../partials/header') %>
+<% var admin = usuarioAtual.perfil === 'admin'; var h = partida; %>
+<section class="placar-card">
+  <div class="confronto">
+    <div class="eq" style="--cor:<%= h.casa.cor %>"><span class="escudo"><%= h.casa.escudo %></span><strong><%= h.casa.nome %></strong></div>
+    <div class="placar-grande"><% if (h.status === 'finalizada') { %><%= h.gols_casa %> <span>x</span> <%= h.gols_visitante %><% } else { %><span>VS</span><% } %></div>
+    <div class="eq" style="--cor:<%= h.visitante.cor %>"><span class="escudo"><%= h.visitante.escudo %></span><strong><%= h.visitante.nome %></strong></div>
+  </div>
+  <p class="centro muted meta-partida"><% if (h.temporada) { %><span><%- include('../partials/icone', { n: 'estadio', cls: 'ico-txt' }) %> <%= h.temporada.nome %></span><% } %> <span><%- include('../partials/icone', { n: 'calendario', cls: 'ico-txt' }) %> <%= fmtData(h.data) %> às <%= h.horario %></span> <span><%- include('../partials/icone', { n: 'pino', cls: 'ico-txt' }) %> <%= h.local %></span> <span class="badge b-<%= h.status %>"><%= h.status %></span></p>
+  <% if (h.observacoes) { %><p class="centro"><em><%= h.observacoes %></em></p><% } %>
+  <div class="acoes centro no-print">
+    <button type="button" class="btn" data-compartilhar="/partidas/<%= h.id %>/imagem.svg?tipo=escalacao" data-titulo="Escalação"><%- include('../partials/icone', { n: 'imagem', cls: 'ico-txt' }) %> Imagem da escalação</button>
+    <% if (h.status === 'finalizada') { %><button type="button" class="btn btn-primario" data-compartilhar="/partidas/<%= h.id %>/imagem.svg?tipo=resultado" data-titulo="Resultado"><%- include('../partials/icone', { n: 'compartilhar', cls: 'ico-txt' }) %> Imagem do resultado</button><% } %>
+  </div>
+  <% if (mvp) { %><p class="centro mvp-faixa"><%- include('../partials/icone', { n: 'estrela', cls: 'ico-txt' }) %> Melhor em campo: <a href="/jogadores/<%= mvp.id %>"><strong><%= mvp.nome %></strong></a></p><% } %>
+  <% if (admin) { %>
+  <div class="acoes centro">
+    <a class="btn" href="/partidas/<%= h.id %>/editar">Editar</a>
+    <form method="post" action="/partidas/<%= h.id %>/excluir" class="inline" data-confirm="Excluir esta partida, com presenças e gols?"><button class="btn btn-perigo">Excluir</button></form>
+  </div>
+  <% } %>
+</section>
+
+<% if (meuStatus !== null && h.status === 'agendada') { %>
+<section class="card">
+  <h2>Sua presença: <span class="badge b-<%= meuStatus %>"><%= meuStatus %></span></h2>
+  <form method="post" action="/partidas/<%= h.id %>/presenca" class="inline">
+    <button class="btn btn-primario <%= meuStatus === 'confirmado' ? 'sel' : '' %>" name="status" value="confirmado"><%- include('../partials/icone', { n: 'check', cls: 'ico-txt' }) %> Confirmar presença</button>
+    <button class="btn <%= meuStatus === 'recusado' ? 'sel' : '' %>" name="status" value="recusado"><%- include('../partials/icone', { n: 'xis', cls: 'ico-txt' }) %> Não poderei ir</button>
+  </form>
+</section>
+<% } %>
+
+<% if (admin && h.status === 'agendada' && (h.gols_casa + h.gols_visitante) > 0) { %>
+<div class="alerta alerta-erro"><%- include('../partials/icone', { n: 'alerta', cls: 'ico-txt' }) %> Esta partida já tem placar, mas ainda está <b>Agendada</b>. A classificação e as estatísticas só contam partidas <b>Finalizadas</b>. Use “Salvar e finalizar partida” na seção Resultado.</div>
+<% } %>
+<% if (admin) { %>
+<section class="card">
+  <h2>Resultado</h2>
+  <form method="post" action="/partidas/<%= h.id %>/resultado" class="form form-inline">
+    <label><%= h.casa.nome %><input type="number" name="gols_casa" min="0" max="99" value="<%= h.gols_casa %>" required></label>
+    <label><%= h.visitante.nome %><input type="number" name="gols_visitante" min="0" max="99" value="<%= h.gols_visitante %>" required></label>
+    <label>Situação
+      <select name="status"><option value="agendada" <%= h.status === 'agendada' ? 'selected' : '' %>>Agendada</option><option value="finalizada" <%= h.status === 'finalizada' ? 'selected' : '' %>>Finalizada</option><option value="cancelada" <%= h.status === 'cancelada' ? 'selected' : '' %>>Cancelada</option></select></label>
+    <button class="btn">Salvar placar</button>
+    <button class="btn btn-primario" name="finalizar" value="1">Salvar e finalizar partida</button>
+  </form>
+  <p class="muted">O placar é atualizado automaticamente ao registrar gols; use este formulário para ajustar o placar final e finalizar a partida. A classificação considera apenas partidas <b>finalizadas</b>.</p>
+</section>
+<% } %>
+
+<section class="card">
+  <h2>Presenças — <%- include('../partials/icone', { n: 'check', cls: 'ico-txt' }) %> <%= resumo.confirmado %> · <%- include('../partials/icone', { n: 'xis', cls: 'ico-txt' }) %> <%= resumo.recusado %> · <%- include('../partials/icone', { n: 'relogio', cls: 'ico-txt' }) %> <%= resumo.pendente %></h2>
+  <div class="grid grid-2">
+  <% [['casa', h.casa], ['visitante', h.visitante]].forEach(function(par){ var elenco = elencos[par[0]]; %>
+    <div>
+      <h3><span class="dot" style="background:<%= par[1].cor %>"></span><%= par[1].nome %> (<%= elenco.length %>)</h3>
+      <% if (!elenco.length) { %><p class="muted">Sem jogadores ativos.</p><% } %>
+      <ul class="lista">
+      <% elenco.forEach(function(j){ var st = status(j); %>
+        <li class="presenca-linha"><span><%= j.numero_camisa === null ? '' : '#' + j.numero_camisa + ' ' %><a href="/jogadores/<%= j.id %>"><%= j.nome %></a></span>
+          <% if (admin) { %>
+            <form method="post" action="/partidas/<%= h.id %>/presencas" class="inline auto-submit"><input type="hidden" name="jogador_id" value="<%= j.id %>">
+              <select name="status"><option value="pendente" <%= st === 'pendente' ? 'selected' : '' %>>Pendente</option><option value="confirmado" <%= st === 'confirmado' ? 'selected' : '' %>>Confirmado</option><option value="recusado" <%= st === 'recusado' ? 'selected' : '' %>>Recusou</option></select></form>
+          <% } else { %><span class="badge b-<%= st %>"><%= st %></span><% } %>
+        </li>
+      <% }) %>
+      </ul>
+    </div>
+  <% }) %>
+  </div>
+</section>
+
+<section class="card">
+  <h2><%- include('../partials/icone', { n: 'bola', cls: 'ico-txt' }) %> Gols e assistências</h2>
+  <% if (!gols.length) { %><p class="muted">Nenhum gol registrado.</p><% } else { %>
+  <div class="tabela-wrap"><table class="tabela"><thead><tr><th>Min</th><th>Time</th><th>Gol</th><th>Assistência</th><% if (admin) { %><th></th><% } %></tr></thead><tbody>
+    <% gols.forEach(function(g){ %>
+      <tr><td><%= g.minuto === null ? '—' : g.minuto + "'" %></td><td><span class="dot" style="background:<%= g.time.cor %>"></span><%= g.time.nome %></td>
+        <td><%= g.autor.nome %><% if (g.contra) { %> <span class="badge b-recusado">gol contra</span><% } %></td><td><%= g.assistencia ? g.assistencia.autor.nome : '—' %></td>
+        <% if (admin) { %><td><form method="post" action="/partidas/<%= h.id %>/gols/<%= g.id %>/excluir" class="inline" data-confirm="Remover este gol?"><button class="btn btn-sm btn-perigo">Remover</button></form></td><% } %></tr>
+    <% }) %></tbody></table></div>
+  <% } %>
+  <% if (admin) { %>
+  <h3>Registrar gol(s)</h3>
+  <p class="muted">Informe a quantidade para lançar vários gols do mesmo jogador de uma vez. Se escolher um assistente, a assistência é registrada para cada gol.</p>
+  <form method="post" action="/partidas/<%= h.id %>/gols" class="form form-inline">
+    <label>Autor*
+      <select name="jogador_id" required><option value="">Selecione…</option>
+        <% [elencos.casa, elencos.visitante].forEach(function(l){ l.forEach(function(j){ %><option value="<%= j.id %>"><%= j.nome %> (<%= j.time_id === h.time_casa_id ? h.casa.nome : h.visitante.nome %>)</option><% }) }) %>
+      </select></label>
+    <label>Assistência
+      <select name="assistente_id"><option value="">Sem assistência</option>
+        <% [elencos.casa, elencos.visitante].forEach(function(l){ l.forEach(function(j){ %><option value="<%= j.id %>"><%= j.nome %> (<%= j.time_id === h.time_casa_id ? h.casa.nome : h.visitante.nome %>)</option><% }) }) %>
+      </select></label>
+    <label>Quantidade de gols<input type="number" name="quantidade" min="1" max="30" value="1" style="width:110px"></label>
+    <label class="check"><input type="checkbox" name="contra" value="1"> Gol contra <small class="muted">(vale para a equipe adversária; sem assistência)</small></label>
+    <label>Minuto (só se for 1 gol)<input type="number" name="minuto" min="0" max="200" style="width:90px"></label>
+    <button class="btn btn-primario">Adicionar</button>
+  </form>
+  <% } %>
+</section>
+
+<section class="card">
+  <h2><%- include('../partials/icone', { n: 'cartao', cls: 'ico-txt ico-cartao-amarelo' }) %> Cartões</h2>
+  <% if (!cartoes.length) { %><p class="muted">Nenhum cartão registrado.</p><% } else { %>
+  <div class="tabela-wrap"><table class="tabela"><thead><tr><th>Min</th><th>Cartão</th><th>Jogador</th><th>Time</th><% if (admin) { %><th></th><% } %></tr></thead><tbody>
+    <% cartoes.forEach(function(c){ %>
+      <tr><td><%= c.minuto === null ? '—' : c.minuto + "'" %></td>
+        <td><span class="badge <%= c.tipo === 'vermelho' ? 'b-recusado' : 'b-pendente' %>"><%- include('../partials/icone', { n: 'cartao', cls: 'ico-txt ico-cartao-' + c.tipo }) %> <%= c.tipo %></span></td>
+        <td><a href="/jogadores/<%= c.autor.id %>"><%= c.autor.nome %></a></td><td><span class="dot" style="background:<%= c.time.cor %>"></span><%= c.time.nome %></td>
+        <% if (admin) { %><td><form method="post" action="/partidas/<%= h.id %>/cartoes/<%= c.id %>/excluir" class="inline" data-confirm="Remover este cartão?"><button class="btn btn-sm btn-perigo">Remover</button></form></td><% } %></tr>
+    <% }) %></tbody></table></div>
+  <% } %>
+  <% if (admin) { %>
+  <h3>Registrar cartão</h3>
+  <form method="post" action="/partidas/<%= h.id %>/cartoes" class="form form-inline">
+    <label>Jogador*
+      <select name="jogador_id" required><option value="">Selecione…</option>
+        <% [elencos.casa, elencos.visitante].forEach(function(l){ l.forEach(function(j){ %><option value="<%= j.id %>"><%= j.nome %> (<%= j.time_id === h.time_casa_id ? h.casa.nome : h.visitante.nome %>)</option><% }) }) %>
+      </select></label>
+    <label>Cartão*<select name="tipo" required><option value="amarelo">Amarelo</option><option value="vermelho">Vermelho</option></select></label>
+    <label>Minuto<input type="number" name="minuto" min="0" max="200" style="width:90px"></label>
+    <button class="btn btn-primario">Adicionar</button>
+  </form>
+  <% } %>
+</section>
+
+<% if (admin) { %>
+<section class="card">
+  <h2><%- include('../partials/icone', { n: 'estrela', cls: 'ico-txt' }) %> Melhor em campo</h2>
+  <form method="post" action="/partidas/<%= h.id %>/mvp" class="form form-inline">
+    <label>Jogador
+      <select name="jogador_id"><option value="">Ninguém escolhido</option>
+        <% [elencos.casa, elencos.visitante].forEach(function(l){ l.forEach(function(j){ %><option value="<%= j.id %>" <%= h.mvp_id === j.id ? 'selected' : '' %>><%= j.nome %> (<%= j.time_id === h.time_casa_id ? h.casa.nome : h.visitante.nome %>)</option><% }) }) %>
+      </select></label>
+    <button class="btn btn-primario">Salvar</button>
+  </form>
+</section>
+<% } %>
+
+<dialog id="dlgImagem" class="dlg-imagem">
+  <div class="dlg-topo"><strong id="dlgTitulo">Imagem</strong><button type="button" class="dlg-x" id="dlgFechar" aria-label="Fechar">&times;</button></div>
+  <div class="dlg-corpo"><img id="dlgImg" alt="Prévia da imagem para compartilhar"></div>
+  <div class="dlg-acoes">
+    <button type="button" class="btn btn-primario" id="dlgCompartilhar"><%- include('../partials/icone', { n: 'compartilhar', cls: 'ico-txt' }) %> Compartilhar</button>
+    <button type="button" class="btn" id="dlgBaixar"><%- include('../partials/icone', { n: 'baixar', cls: 'ico-txt' }) %> Baixar PNG</button>
+  </div>
+</dialog>
+<%- include('../partials/footer') %>

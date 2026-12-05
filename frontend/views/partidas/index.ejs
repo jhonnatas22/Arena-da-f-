@@ -1,0 +1,28 @@
+<%- include('../partials/header') %>
+<% var admin = usuarioAtual.perfil === 'admin'; %>
+<%- include('../partials/filtro-temporada') %>
+<%- include('../partials/progresso') %>
+<% if (admin) { %><p><a class="btn btn-primario" href="/partidas/novo">+ Agendar partida</a></p><% } %>
+<section class="card">
+  <h2><%- include('../partials/icone', { n: 'calendario', cls: 'ico-txt' }) %> Próximas partidas</h2>
+  <% if (!proximas.length) { %><p class="muted">Nenhuma partida agendada.</p><% } else { %>
+  <div class="tabela-wrap"><table class="tabela"><thead><tr><th>Data</th><th>Hora</th><th>Confronto</th><th>Local</th><th></th></tr></thead><tbody>
+    <% proximas.forEach(function(p){ %>
+      <tr><td><%= fmtData(p.data) %></td><td><%= p.horario %></td><td><%= p.casa.escudo %> <%= p.casa.nome %> x <%= p.visitante.nome %> <%= p.visitante.escudo %></td><td><%= p.local %></td>
+        <td class="acoes-linha"><a class="btn btn-sm" href="/partidas/<%= p.id %>">Abrir</a></td></tr>
+    <% }) %></tbody></table></div>
+  <% } %>
+</section>
+<section class="card">
+  <h2><%- include('../partials/icone', { n: 'pasta', cls: 'ico-txt' }) %> Histórico</h2>
+  <% if (!historico.length) { %><p class="muted">Nenhuma partida no histórico.</p><% } else { %>
+  <div class="tabela-wrap"><table class="tabela"><thead><tr><th>Data</th><th>Temporada</th><th>Confronto</th><th>Placar</th><th>Situação</th><th></th></tr></thead><tbody>
+    <% historico.forEach(function(p){ %>
+      <tr><td><%= fmtData(p.data) %></td><td><%= p.temporada ? p.temporada.nome : '—' %></td><td><%= p.casa.nome %> x <%= p.visitante.nome %></td>
+        <td><% if (p.status === 'finalizada') { %><b class="placar"><%= p.gols_casa %> x <%= p.gols_visitante %></b><% } else { %>—<% } %></td>
+        <td><span class="badge b-<%= p.status %>"><%= p.status %></span></td>
+        <td class="acoes-linha"><a class="btn btn-sm" href="/partidas/<%= p.id %>">Abrir</a></td></tr>
+    <% }) %></tbody></table></div>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

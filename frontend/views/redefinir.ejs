@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nova senha · Arena da Fé</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="login-body">
+  <div class="login-card">
+    <div class="login-logo"><%- include('partials/icone', { n: 'chave', cls: 'ico-login' }) %></div>
+    <h1>Nova senha</h1>
+    <p class="slogan">Olá, <strong><%= nome %></strong>! Escolha uma nova senha para sua conta.</p>
+    <%- include('partials/erros', { erros: erros }) %>
+    <form method="post" action="/redefinir/<%= token %>" class="form">
+      <label>Nova senha (mín. 6 caracteres)<input type="password" name="senha" minlength="6" required autofocus autocomplete="new-password"></label>
+      <label>Confirmar nova senha<input type="password" name="confirmar" minlength="6" required autocomplete="new-password"></label>
+      <button class="btn btn-primario btn-bloco" type="submit">Salvar nova senha</button>
+    </form>
+  </div>
+</body>
+</html>

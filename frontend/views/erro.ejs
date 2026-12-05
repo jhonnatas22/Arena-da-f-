@@ -1,0 +1,13 @@
+<% if (usuarioAtual) { %>
+<%- include('partials/header') %>
+<div class="card centro">
+  <h2 style="font-size:3rem;margin:0"><%- include('partials/icone', { n: 'cartao', cls: 'ico-txt ico-cartao-amarelo' }) %> <%= codigo %></h2>
+  <p><%= mensagem %></p>
+  <a class="btn btn-primario" href="/">Voltar ao painel</a>
+</div>
+<%- include('partials/footer') %>
+<% } else { %>
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Erro · Arena da Fé</title><link rel="stylesheet" href="/css/style.css"></head>
+<body class="login-body"><div class="login-card"><div class="login-logo"><%- include('partials/icone', { n: 'cartao', cls: 'ico-stat ico-cartao-amarelo' }) %></div><h1><%= codigo %></h1><p><%= mensagem %></p><a class="btn btn-primario btn-bloco" href="/login">Ir para o login</a></div></body></html>
+<% } %>

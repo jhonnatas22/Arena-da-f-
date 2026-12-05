@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' ? title + ' · ' : '' %>Arena da Fé</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2244%22 fill=%22%23ffd21f%22 stroke=%22%230a1a44%22 stroke-width=%228%22/><path d=%22M50 30l19 14-7 22H38l-7-22z%22 fill=%22%230a1a44%22/></svg>">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<% const admin = usuarioAtual && usuarioAtual.perfil === 'admin'; %>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="/"><span class="brand-ico"><%- include('icone', { n: 'bola', cls: 'ico-brand' }) %></span><span><strong>Arena da Fé</strong><small>Unidos pela fé. Movidos pelo futebol.</small></span></a>
+    <nav>
+      <a href="/" class="<%= pagina === 'dashboard' ? 'ativo' : '' %>"><%- include('icone', { n: 'painel' }) %><span>Painel</span></a>
+      <a href="/temporadas" class="<%= pagina === 'temporadas' ? 'ativo' : '' %>"><%- include('icone', { n: 'temporadas' }) %><span>Temporadas</span></a>
+      <a href="/partidas" class="<%= pagina === 'partidas' ? 'ativo' : '' %>"><%- include('icone', { n: 'partidas' }) %><span>Partidas</span></a>
+      <a href="/times" class="<%= pagina === 'times' ? 'ativo' : '' %>"><%- include('icone', { n: 'equipes' }) %><span>Equipes</span></a>
+      <a href="/jogadores" class="<%= pagina === 'jogadores' ? 'ativo' : '' %>"><%- include('icone', { n: 'jogadores' }) %><span>Jogadores</span></a>
+      <a href="/classificacao" class="<%= pagina === 'classificacao' ? 'ativo' : '' %>"><%- include('icone', { n: 'classificacao' }) %><span>Classificação</span></a>
+      <a href="/artilharia" class="<%= pagina === 'artilharia' ? 'ativo' : '' %>"><%- include('icone', { n: 'artilharia' }) %><span>Artilharia</span></a>
+      <a href="/comunicados" class="<%= pagina === 'comunicados' ? 'ativo' : '' %>"><%- include('icone', { n: 'avisos' }) %><span>Avisos</span></a>
+      <% if (admin) { %><a href="/usuarios" class="<%= pagina === 'usuarios' ? 'ativo' : '' %>"><%- include('icone', { n: 'usuarios' }) %><span>Usuários</span></a><% } %>
+    </nav>
+    <div class="sidebar-rodape">
+      <a href="/perfil" class="usuario <%= pagina === 'perfil' ? 'ativo' : '' %>">
+        <span class="avatar"><%= iniciais(usuarioAtual.nome) %></span>
+        <span><strong><%= usuarioAtual.nome %></strong><small><%= admin ? 'Administrador' : 'Jogador' %></small></span>
+      </a>
+      <form method="post" action="/logout"><button class="btn btn-sair" type="submit">Sair</button></form>
+    </div>
+  </aside>
+  <div class="conteudo">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Abrir menu"><%- include('icone', { n: 'menu' }) %></button>
+      <h1><%= typeof title !== 'undefined' ? title : '' %></h1>
+      <div class="sino" id="sino" data-total="<%= sinoTotal %>" data-admin="<%= admin ? 1 : 0 %>">
+        <button type="button" class="sino-btn" id="sinoBtn" aria-label="Notificações" aria-expanded="false" aria-controls="sinoPainel">
+          <%- include('icone', { n: 'sino' }) %>
+          <span class="sino-badge" id="sinoBadge" <%= sinoTotal ? '' : 'hidden' %>><%= sinoTotal > 99 ? '99+' : sinoTotal %></span>
+        </button>
+        <div class="sino-painel" id="sinoPainel" hidden>
+          <div class="sino-topo"><strong>Notificações</strong><button type="button" class="sino-limpar" id="sinoLimpar">Marcar todas como lidas</button></div>
+          <div class="sino-lista" id="sinoLista"><p class="sino-vazio">Nenhuma notificação por enquanto.</p></div>
+        </div>
+      </div>
+    </header>
+    <main class="main">
+      <% if (flash) { %><div class="alerta alerta-<%= flash.tipo === 'ok' ? 'ok' : 'erro' %>"><%= flash.msg %></div><% } %>

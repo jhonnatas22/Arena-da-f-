@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+<% var admin = usuarioAtual.perfil === 'admin'; var temAtiva = linhas.some(function(l){ return l.t.status === 'ativa'; }); %>
+<div class="card-titulo">
+  <p class="muted" style="margin:0">Cada temporada tem um número de partidas e equipes próprias. Ao terminar, encerre e crie a próxima com novos times.</p>
+  <% if (admin) { %><a class="btn btn-primario" href="/temporadas/nova">+ Nova temporada</a><% } %>
+</div>
+<% if (admin && !temAtiva) { %><div class="alerta alerta-erro">Não há temporada ativa. Crie uma nova temporada para agendar partidas.</div><% } %>
+<% linhas.forEach(function(l){ var t = l.t; %>
+<section class="card <%= t.status === 'ativa' ? 'destaque' : '' %>">
+  <div class="card-titulo">
+    <h2><%- include('../partials/icone', { n: 'calendario', cls: 'ico-txt' }) %> <%= t.nome %> <span class="badge <%= t.status === 'ativa' ? 'b-ok' : 'b-off' %>"><%= t.status === 'ativa' ? 'Ativa' : 'Encerrada' %></span></h2>
+    <div class="acoes">
+      <a class="btn btn-sm" href="/classificacao?temporada=<%= t.id %>">Classificação</a>
+      <a class="btn btn-sm" href="/partidas?temporada=<%= t.id %>">Partidas</a>
+      <a class="btn btn-sm" href="/artilharia?temporada=<%= t.id %>">Artilharia</a>
+      <a class="btn btn-sm" href="/times?temporada=<%= t.id %>">Equipes</a>
+      <% if (admin && t.status === 'ativa') { %>
+      <form method="post" action="/temporadas/<%= t.id %>/encerrar" class="inline" data-confirm="Encerrar a <%= t.nome %>? Depois disso não será possível agendar novas partidas nela."><button class="btn btn-sm btn-perigo">Encerrar temporada</button></form>
+      <% } %>
+    </div>
+  </div>
+  <%- include('../partials/progresso', { prog: l.prog }) %>
+  <p class="muted">
+    <%= l.qtdTimes %> equipe(s)
+    <% if (t.data_encerramento) { %> · encerrada em <%= fmtData(t.data_encerramento) %><% } %>
+    <% if (l.lider) { %> · <%- include('../partials/icone', { n: t.status === 'ativa' ? 'medalha' : 'classificacao', cls: 'ico-txt' }) %> <%= t.status === 'ativa' ? 'Líder' : 'Campeão' %>: <strong><%= l.lider.time.escudo %> <%= l.lider.time.nome %></strong> (<%= l.lider.pontos %> pts)<% } %>
+  </p>
+  <% if (t.status === 'ativa' && l.prog.completa) { %><div class="alerta alerta-ok"><%- include('../partials/icone', { n: 'bandeira', cls: 'ico-txt' }) %> Todas as partidas desta temporada foram finalizadas. Encerre-a e crie a próxima.</div><% } %>
+</section>
+<% }) %>
+<%- include('../partials/footer') %>

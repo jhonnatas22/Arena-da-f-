@@ -1,0 +1,72 @@
+<%- include('../partials/header') %>
+<% var pendentes = usuarios.filter(function(u){ return !u.aprovado; }); %>
+<% if (pendentes.length) { %>
+<section class="card destaque" style="border-top-color:var(--amarelo)">
+  <h2><%- include('../partials/icone', { n: 'relogio', cls: 'ico-txt' }) %> Cadastros aguardando aprovação (<%= pendentes.length %>)</h2>
+  <div class="tabela-wrap"><table class="tabela"><thead><tr><th>Nome</th><th>E-mail</th><th>Solicitado em</th><th>Ações</th></tr></thead><tbody>
+    <% pendentes.forEach(function(u){ %>
+      <tr><td><strong><%= u.nome %></strong></td><td><%= u.email %></td><td><%= fmtDataHora(u.createdAt) %></td>
+        <td class="acoes-linha">
+          <form method="post" action="/usuarios/<%= u.id %>/aprovar" class="inline"><button class="btn btn-sm btn-primario"><%- include('../partials/icone', { n: 'check', cls: 'ico-txt' }) %> Aprovar</button></form>
+          <form method="post" action="/usuarios/<%= u.id %>/recusar" class="inline" data-confirm="Recusar e remover o cadastro de <%= u.nome %>?"><button class="btn btn-sm btn-perigo">Recusar</button></form>
+        </td></tr>
+    <% }) %></tbody></table></div>
+</section>
+<% } %>
+<% if (linkGerado) { %>
+<section class="card destaque" style="border-top-color:var(--azul)" id="link-gerado">
+  <h2>Link de nova senha para <%= linkGerado.nome %></h2>
+  <p class="muted">Válido por 24 horas e funciona uma única vez. Envie somente para a própria pessoa.</p>
+  <div class="copiar-linha"><input type="text" readonly value="<%= linkGerado.url %>" id="linkSenha"><button type="button" class="btn btn-primario" data-copiar="#linkSenha">Copiar link</button>
+    <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=<%= encodeURIComponent('Arena da Fé: use este link para criar uma nova senha (vale por 24 horas): ' + linkGerado.url) %>">Enviar por WhatsApp</a></div>
+</section>
+<% } %>
+<% if (pedidosSenha.length) { %>
+<section class="card destaque" style="border-top-color:var(--azul)" id="senhas">
+  <h2>Pedidos de nova senha (<%= pedidosSenha.length %>)</h2>
+  <div class="tabela-wrap"><table class="tabela"><thead><tr><th>Nome</th><th>E-mail</th><th>Pedido em</th><th>Ação</th></tr></thead><tbody>
+    <% pedidosSenha.forEach(function(u){ %>
+      <tr><td><strong><%= u.nome %></strong></td><td><%= u.email %></td><td><%= fmtDataHora(u.reset_solicitado_em) %></td>
+        <td><form method="post" action="/usuarios/<%= u.id %>/link-senha" class="inline"><button class="btn btn-sm btn-primario">Gerar link</button></form></td></tr>
+    <% }) %></tbody></table></div>
+</section>
+<% } %>
+<section class="card">
+  <h2>Cadastrar usuário manualmente</h2>
+  <%- include('../partials/erros', { erros: erros }) %>
+  <form method="post" action="/usuarios" class="form form-grid">
+    <label>Nome*<input name="nome" value="<%= valores.nome || '' %>" required></label>
+    <label>E-mail*<input type="email" name="email" value="<%= valores.email || '' %>" required></label>
+    <label>Senha* (mín. 6)<input type="password" name="senha" minlength="6" required autocomplete="new-password"></label>
+    <label>Perfil<select name="perfil"><option value="admin" <%= valores.perfil === 'admin' ? 'selected' : '' %>>Administrador</option><option value="jogador" <%= valores.perfil === 'jogador' ? 'selected' : '' %>>Jogador</option></select></label>
+    <div class="full"><button class="btn btn-primario">Cadastrar</button> <small class="muted">Os jogadores normalmente se cadastram sozinhos pela tela de login.</small></div>
+  </form>
+</section>
+<section class="card">
+  <h2>Usuários (<%= usuarios.length %>)</h2>
+  <div class="tabela-wrap"><table class="tabela"><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Ficha de jogador</th><th>Situação</th><th>Ações</th></tr></thead><tbody>
+  <% usuarios.forEach(function(u){ %>
+    <tr><td><%= u.nome %></td><td><%= u.email %></td><td><%= u.perfil === 'admin' ? 'Administrador' : 'Jogador' %></td>
+      <td><% if (u.jogador) { %><a href="/jogadores/<%= u.jogador.id %>"><%= u.jogador.nome %></a><% } else if (u.perfil === 'jogador' && u.aprovado) { %><a class="btn btn-sm" href="/jogadores/novo?usuario=<%= u.id %>">Criar ficha</a><% } else { %>—<% } %></td>
+      <td><% if (!u.aprovado) { %><span class="badge b-pendente">Pendente</span><% } else { %><span class="badge <%= u.ativo ? 'b-ok' : 'b-off' %>"><%= u.ativo ? 'Ativo' : 'Inativo' %></span><% } %></td>
+      <td class="acoes-linha">
+        <form method="post" action="/usuarios/<%= u.id %>/senha" class="inline"><input type="password" name="senha" placeholder="Nova senha" minlength="6" required style="width:130px" autocomplete="new-password"><button class="btn btn-sm">Redefinir</button></form>
+        <% if (u.id !== usuarioAtual.id && u.aprovado) { %><form method="post" action="/usuarios/<%= u.id %>/ativo" class="inline"><button class="btn btn-sm"><%= u.ativo ? 'Desativar' : 'Ativar' %></button></form><% } %>
+      </td></tr>
+  <% }) %></tbody></table></div>
+</section>
+<section class="card" id="backup">
+  <h2>Backup do banco de dados</h2>
+  <% if (!backupSqlite) { %>
+    <p class="muted">O backup pelo sistema funciona com SQLite. No MySQL, use <code>mysqldump</code> no servidor.</p>
+  <% } else { %>
+    <p class="muted">O sistema salva uma cópia automática a cada 24 horas (guarda as últimas 14) na pasta <code>backups</code>. Baixe uma cópia para guardar fora do servidor.</p>
+    <p><a class="btn btn-primario" href="/backup/baixar">Baixar backup agora</a></p>
+    <% if (backups.length) { %>
+    <div class="tabela-wrap"><table class="tabela"><thead><tr><th>Arquivo</th><th>Criado em</th><th>Tamanho</th></tr></thead><tbody>
+      <% backups.slice(0, 5).forEach(function(b){ %><tr><td><%= b.arquivo %></td><td><%= fmtDataHora(b.criado) %></td><td><%= Math.max(1, Math.round(b.tamanho / 1024)) %> KB</td></tr><% }) %>
+    </tbody></table></div>
+    <% } %>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

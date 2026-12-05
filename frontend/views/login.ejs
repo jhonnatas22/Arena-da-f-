@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · Arena da Fé</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="login-body">
+  <div class="login-card">
+    <div class="login-logo"><%- include('partials/icone', { n: 'bola', cls: 'ico-login' }) %></div>
+    <h1>Arena da Fé</h1>
+    <p class="slogan">Unidos pela fé. Movidos pelo futebol.</p>
+    <% if (typeof erro !== 'undefined' && erro) { %><div class="alerta alerta-erro"><%= erro %></div><% } %>
+    <% if (typeof flash !== 'undefined' && flash) { %><div class="alerta alerta-<%= flash.tipo === 'ok' ? 'ok' : 'erro' %>"><%= flash.msg %></div><% } %>
+    <form method="post" action="/login" class="form">
+      <label>E-mail
+        <input type="email" name="email" value="<%= email %>" required autofocus autocomplete="username">
+      </label>
+      <label>Senha
+        <input type="password" name="senha" required autocomplete="current-password">
+      </label>
+      <button class="btn btn-primario btn-bloco" type="submit">Entrar</button>
+    </form>
+    <p><a href="/esqueci">Esqueci minha senha</a></p>
+    <p>Ainda não tem acesso? <a href="/cadastro"><strong>Criar conta</strong></a></p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Criar conta · Arena da Fé</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="login-body">
+  <div class="login-card">
+    <div class="login-logo"><%- include('partials/icone', { n: 'bola', cls: 'ico-login' }) %></div>
+    <h1>Criar conta</h1>
+    <p class="slogan">Seu cadastro será analisado pelo administrador antes de liberar o acesso.</p>
+    <%- include('partials/erros', { erros: erros }) %>
+    <form method="post" action="/cadastro" class="form">
+      <label>Nome completo<input name="nome" value="<%= valores.nome || '' %>" required maxlength="120" autofocus></label>
+      <label>E-mail<input type="email" name="email" value="<%= valores.email || '' %>" required autocomplete="username"></label>
+      <label>Senha (mín. 6 caracteres)<input type="password" name="senha" minlength="6" required autocomplete="new-password"></label>
+      <label>Confirmar senha<input type="password" name="confirmar" minlength="6" required autocomplete="new-password"></label>
+      <button class="btn btn-primario btn-bloco" type="submit">Enviar cadastro</button>
+    </form>
+    <p><a href="/login">← Voltar ao login</a></p>
+  </div>
+</body>
+</html>

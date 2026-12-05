@@ -1,0 +1,22 @@
+<%- include('../partials/header') %>
+<section class="card">
+  <%- include('../partials/erros', { erros: erros }) %>
+  <% if (ativa) { %><div class="alerta alerta-erro"><%- include('../partials/icone', { n: 'alerta', cls: 'ico-txt' }) %> Ao criar a nova temporada, a <b><%= ativa.nome %></b> será encerrada. O histórico dela (classificação, gols e partidas) continua disponível.</div><% } %>
+  <form method="post" action="/temporadas" class="form form-grid" data-confirm="Criar a nova temporada e encerrar a atual?">
+    <label>Nome da temporada*<input name="nome" value="<%= valores.nome %>" required maxlength="80"></label>
+    <label>Nº de partidas da temporada*<input type="number" name="total_partidas" min="1" max="100" value="<%= valores.total_partidas %>" required></label>
+    <fieldset class="full"><legend>Equipe 1</legend><div class="form-grid">
+      <label>Nome*<input name="time1" value="<%= valores.time1 || '' %>" required maxlength="80" placeholder="Nome novo da equipe"></label>
+      <label>Cor<input type="color" name="cor1" value="<%= valores.cor1 %>"></label>
+      <label>Escudo (emoji)<input name="escudo1" value="<%= valores.escudo1 %>" maxlength="8"></label>
+    </div></fieldset>
+    <fieldset class="full"><legend>Equipe 2</legend><div class="form-grid">
+      <label>Nome*<input name="time2" value="<%= valores.time2 || '' %>" required maxlength="80" placeholder="Nome novo da equipe"></label>
+      <label>Cor<input type="color" name="cor2" value="<%= valores.cor2 %>"></label>
+      <label>Escudo (emoji)<input name="escudo2" value="<%= valores.escudo2 %>" maxlength="8"></label>
+    </div></fieldset>
+    <p class="muted full">Use nomes diferentes dos times das temporadas anteriores. Depois de criar, abra cada equipe e use <b>Adicionar jogadores ao elenco</b> para montar os novos times.</p>
+    <div class="full acoes"><button class="btn btn-primario">Criar temporada</button><a class="btn" href="/temporadas">Cancelar</a></div>
+  </form>
+</section>
+<%- include('../partials/footer') %>

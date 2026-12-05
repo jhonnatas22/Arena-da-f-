@@ -1,0 +1,40 @@
+# Render Blueprint: crie o serviço em Render > New > Blueprint e aponte para o repositório.
+# SQLite precisa de DISCO PERSISTENTE, que só existe em planos pagos (starter ou superior).
+# No plano gratuito o disco é apagado a cada deploy/reinício e você perderia o banco e as fotos.
+services:
+  - type: web
+    name: arena-da-fe
+    runtime: node
+    plan: starter
+    region: oregon
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /saude
+    autoDeploy: true
+    disk:
+      name: arena-dados
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: FORCE_HTTPS
+        value: "true"
+      - key: DB_DIALECT
+        value: sqlite
+      - key: SQLITE_PATH
+        value: /var/data/arena_da_fe.sqlite
+      - key: BACKUP_DIR
+        value: /var/data/backups
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_NOME
+        value: Administrador
+      - key: ADMIN_EMAIL
+        sync: false   # você informa no painel do Render
+      - key: ADMIN_PASSWORD
+        sync: false   # você informa no painel do Render (8+ caracteres, não comum)
