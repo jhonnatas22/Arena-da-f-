@@ -155,3 +155,5 @@ Se você tem opção, o **Render com disco persistente (seção 7)** é mais sim
 - Em *Usuários > Backup* o download automático vale só para SQLite; no MySQL use o backup do provedor ou `mysqldump`.
 
 Deploy Vercel
+
+Deploy Vercel
